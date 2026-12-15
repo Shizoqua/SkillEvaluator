@@ -72,6 +72,21 @@ def validate_case_ids(values: Iterable[object]) -> list[str]:
     return validated
 
 
+def case_id_prefix(name: str) -> str:
+    """Return ``name`` as a prefix that stays a valid case id with a suffix such as ``-neg-001``.
+
+    A name that is not valid has each run of other characters replaced by ``-``.
+    """
+    sanitized = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-._")
+    for prefix in (name, sanitized[: MAX_CASE_ID_LENGTH - len("-neg-001")].rstrip("-._")):
+        try:
+            validate_case_id(f"{prefix}-neg-001")
+        except ValueError:
+            continue
+        return prefix
+    return "case"
+
+
 def _is_link_or_reparse(metadata: os.stat_result) -> bool:
     reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
     return stat.S_ISLNK(metadata.st_mode) or bool(getattr(metadata, "st_file_attributes", 0) & reparse_flag)

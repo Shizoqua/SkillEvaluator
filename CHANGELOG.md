@@ -26,6 +26,11 @@ All notable changes to SkillEvaluator are documented in this file.
   `SKILL_EVAL_NEMO_GYM_TIMEOUT_S` and a bad `SKILL_EVAL_NEMO_GYM_TASK_SKILLS`
   in one error, as `skillevaluator tier3` already does, instead of only the
   first.
+- `create-eval-dataset` builds case ids from a skill name that is not a valid
+  case id, such as `name: PDF Tools`, by replacing the other characters with
+  `-`, so it writes `PDF-Tools-001` instead of `PDF Tools-001`, which
+  `tier3 validate` rejected. The LLM prompt asks for the same ids. Names that
+  are already valid give the same ids as before.
 
 ## 1.5.0 - 2026-12-15
 

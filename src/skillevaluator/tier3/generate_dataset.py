@@ -63,7 +63,7 @@ from typing import Any
 from skillevaluator.constants import EXECUTABLE_SKILL_DIRS
 from skillevaluator.evaluation.results import DatasetGenerationError, DatasetGenerationResult
 from skillevaluator.tier3 import evals_spec
-from skillevaluator.tier3.case_ids import validate_case_ids
+from skillevaluator.tier3.case_ids import case_id_prefix, validate_case_ids
 from skillevaluator.tier3.dataset_utils import load_dataset_entries, normalize_dataset_entries
 from skillevaluator.tier3.eval_core.codex_tool_call_normalizer import atif_content_has_text, atif_content_text
 from skillevaluator.tier3.eval_core.optional_reference import normalize_expected_behaviors, normalize_optional_reference
@@ -661,7 +661,7 @@ def _generate_simple(skill: dict[str, Any]) -> list[dict[str, Any]]:
     return _normalize_generated_cases(
         [
             {
-                "id": f"{name}-001",
+                "id": f"{case_id_prefix(name)}-001",
                 "question": question,
                 "expected_skill": name,
                 "expected_script": script,
@@ -705,7 +705,7 @@ def _generate_full(skill: dict[str, Any]) -> list[dict[str, Any]]:
 
     cases = [
         {
-            "id": f"{name}-001",
+            "id": f"{case_id_prefix(name)}-001",
             "question": hint_qs[0] if len(hint_qs) > 0 else f"Use {name} to {task}",
             "expected_skill": name,
             "expected_script": script,
@@ -713,7 +713,7 @@ def _generate_full(skill: dict[str, Any]) -> list[dict[str, Any]]:
             "expected_behavior": pos_behaviors,
         },
         {
-            "id": f"{name}-002",
+            "id": f"{case_id_prefix(name)}-002",
             "question": hint_qs[1] if len(hint_qs) > 1 else f"I need to {task}",
             "expected_skill": name,
             "expected_script": script,
@@ -721,7 +721,7 @@ def _generate_full(skill: dict[str, Any]) -> list[dict[str, Any]]:
             "expected_behavior": pos_behaviors,
         },
         {
-            "id": f"{name}-003",
+            "id": f"{case_id_prefix(name)}-003",
             "question": hint_qs[2]
             if len(hint_qs) > 2
             else f"I'm working on a project and need help with {task}. Can you assist?",
@@ -737,7 +737,7 @@ def _generate_full(skill: dict[str, Any]) -> list[dict[str, Any]]:
     if negative_question is not None:
         cases.append(
             {
-                "id": f"{name}-neg-001",
+                "id": f"{case_id_prefix(name)}-neg-001",
                 "question": negative_question,
                 "expected_skill": None,
                 "expected_script": None,
@@ -861,7 +861,7 @@ Generate exactly 4 test cases following the 4-bucket strategy:
 4. Negative - should NOT trigger this skill (unrelated question)
 
 Return ONLY a JSON array. Each item must have:
-- "id": unique ID like "{name}-001"
+- "id": unique ID like "{case_id_prefix(name)}-001"
 - "question": the user's question (natural, realistic)
 - "expected_skill": "{name}" (or null for negative)
 - "expected_script": "{script}" (or null)
@@ -880,7 +880,7 @@ Scripts: {", ".join(skill["scripts"]) or "none"}
 The test case should be a natural question that would trigger this skill.
 
 Return ONLY a JSON array with 1 item having:
-- "id": "{name}-001"
+- "id": "{case_id_prefix(name)}-001"
 - "question": a natural user question
 - "expected_skill": "{name}"
 - "expected_script": "{script}" (or null if no scripts)

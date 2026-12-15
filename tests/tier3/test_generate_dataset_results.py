@@ -396,6 +396,47 @@ def test_main_full_with_author_negative_writes_four_cases(tmp_path):
 
 
 @pytest.mark.parametrize(
+    ("name", "prefix"),
+    [
+        ("my-skill", "my-skill"),
+        ("PDF Tools", "PDF-Tools"),
+        (".Data/Tools: v2!", "Data-Tools-v2"),
+        ("数据工具", "case"),
+        ("x" * 130, "x" * 120),
+    ],
+)
+def test_template_and_prompt_case_ids_are_valid_for_any_skill_name(monkeypatch, name, prefix):
+    """A frontmatter name that is not a valid case ID must not leak into generated IDs."""
+    skill = {
+        "name": name,
+        "description": "Extracts tables from PDF files",
+        "scripts": [],
+        "eval_prompt": "## Negative Cases\n- What is the capital of Peru?",
+    }
+    prompts = []
+    monkeypatch.setattr(
+        "skillevaluator.provider_config.resolve_llm_provider",
+        lambda: SimpleNamespace(provider="test", model="test-model"),
+    )
+
+    class FakeLLMClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        def completions(self, _system, prompt):
+            prompts.append(prompt)
+            return "[]"  # Invalid reply, so generation falls back to the template cases.
+
+    monkeypatch.setattr("skillevaluator.inference.client.LLMClient", FakeLLMClient)
+
+    cases = asyncio.run(generate_dataset._generate_with_llm(skill, full=True, announce_provider=False))
+
+    assert [case["id"] for case in cases] == [f"{prefix}-001", f"{prefix}-002", f"{prefix}-003", f"{prefix}-neg-001"]
+    assert generate_dataset._generate_simple(skill)[0]["id"] == f"{prefix}-001"
+    assert f'unique ID like "{prefix}-001"' in prompts[0]
+
+
+@pytest.mark.parametrize(
     ("heading", "section"),
     [
         ("## Questions", "questions"),
