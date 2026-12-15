@@ -485,8 +485,9 @@ an authored case that the command loads and
 refines keeps its prompt and routing fields (`expected_skill`,
 `expected_script`, `should_trigger`, `acceptable_skills` and its legacy
 alias `acceptable_alternates`). Without the flag, `--grounding trace`
-can still rewrite them, except that it never writes `should_trigger`. The
-command keeps results from trajectory collection that finished before the
+can still rewrite them, except that it never writes `should_trigger`, but a
+reply that leaves out the prompt or a routing field, or blanks the prompt,
+keeps the value the case had. The command keeps results from trajectory collection that finished before the
 failure.
 `--require-llm` cannot be combined with
 `--no-llm`; that is a usage error and exits `2`. From Python, set

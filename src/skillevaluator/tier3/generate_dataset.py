@@ -1659,6 +1659,14 @@ Return ONLY the refined JSON array. No other text."""
                     case.pop(field, None)
                     if field in authored:
                         case[field] = authored[field]
+            elif not require_llm:
+                # The prompt asks the reply to keep these fields, so a reply that leaves one out keeps the input value.
+                question = case.get("question")
+                if (not isinstance(question, str) or not question.strip()) and "question" in authored:
+                    case["question"] = authored["question"]
+                for field in _ROUTING_FIELDS:
+                    if field in authored:
+                        case.setdefault(field, authored[field])
             original_behaviors = authored.get("expected_behavior") if is_authored else []
             original_behaviors = original_behaviors if isinstance(original_behaviors, list) else []
             behaviors = case.get("expected_behavior")

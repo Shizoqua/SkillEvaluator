@@ -334,7 +334,15 @@ def test_trace_preserves_authored_ground_truth_and_flags_mismatches():
     assert not any(reason.startswith("refinement dropped authored step:") for reason in review["reasons"])
 
 
-def test_llm_refinement_restores_and_flags_dropped_authored_behavior(monkeypatch):
+@pytest.mark.parametrize(
+    "kept",
+    [
+        pytest.param({"question": "Do the task", "expected_skill": "sample-skill"}, id="reply-keeps-fields"),
+        pytest.param({}, id="reply-omits-fields"),
+        pytest.param({"question": " "}, id="reply-blanks-question"),
+    ],
+)
+def test_llm_refinement_restores_and_flags_dropped_authored_behavior(monkeypatch, kept):
     class FakeLLMClient:
         def __init__(self, **_kwargs):
             pass
@@ -344,10 +352,9 @@ def test_llm_refinement_restores_and_flags_dropped_authored_behavior(monkeypatch
                 [
                     {
                         "id": "case-1",
-                        "question": "Do the task",
+                        **kept,
                         "ground_truth": "Authored expected answer",
                         "expected_behavior": ["The agent uses a refined workflow"],
-                        "expected_skill": "sample-skill",
                     }
                 ]
             )
@@ -367,6 +374,7 @@ def test_llm_refinement_restores_and_flags_dropped_authored_behavior(monkeypatch
             "ground_truth": "Authored expected answer",
             "expected_behavior": ["The agent uses the approved workflow"],
             "expected_skill": "sample-skill",
+            "expected_script": "scripts/run.py",
         }
     ]
 
@@ -383,6 +391,8 @@ def test_llm_refinement_restores_and_flags_dropped_authored_behavior(monkeypatch
         "The agent uses a refined workflow",
     ]
     assert refined[0]["review"]["reasons"] == ["refinement dropped authored step: The agent uses the approved workflow"]
+    assert refined[0]["question"] == "Do the task"
+    assert (refined[0]["expected_skill"], refined[0]["expected_script"]) == ("sample-skill", "scripts/run.py")
 
 
 def test_trace_proposes_unauthored_observed_answer_and_flags_review():

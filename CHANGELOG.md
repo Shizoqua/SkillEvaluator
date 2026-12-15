@@ -26,6 +26,11 @@ All notable changes to SkillEvaluator are documented in this file.
   `SKILL_EVAL_NEMO_GYM_TIMEOUT_S` and a bad `SKILL_EVAL_NEMO_GYM_TASK_SKILLS`
   in one error, as `skillevaluator tier3` already does, instead of only the
   first.
+- LLM refinement without `--require-llm` keeps a case's prompt,
+  `expected_skill`, `expected_script` and other routing fields when the reply
+  leaves them out, and keeps the prompt when the reply blanks it. Such a case
+  used to be written with `prompt: ""`, which `skillevaluator tier3 validate`
+  rejects, and without its routing fields.
 
 ## 1.5.0 - 2026-12-15
 
