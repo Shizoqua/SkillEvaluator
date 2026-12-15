@@ -26,6 +26,11 @@ All notable changes to SkillEvaluator are documented in this file.
   `SKILL_EVAL_NEMO_GYM_TIMEOUT_S` and a bad `SKILL_EVAL_NEMO_GYM_TASK_SKILLS`
   in one error, as `skillevaluator tier3` already does, instead of only the
   first.
+- The embedding provider ignores spaces around `SKILL_EVAL_EMBEDDING_PROVIDER`
+  and `SKILL_EVAL_LLM_PROVIDER`, as the LLM provider already does, and a blank
+  `SKILL_EVAL_EMBEDDING_PROVIDER` counts as unset. A value such as `nv_build `
+  used to work for the LLM but fail for embeddings. An unknown embedding
+  provider now lists only providers that serve embeddings.
 
 ## 1.5.0 - 2026-12-15
 

@@ -631,14 +631,39 @@ def test_anthropic_requires_explicit_embedding_provider() -> None:
         )
 
 
-def test_llm_provider_error_lists_supported_choices() -> None:
+@pytest.mark.parametrize(
+    "resolver,variable,choices",
+    [
+        (
+            resolve_llm_provider,
+            "SKILL_EVAL_LLM_PROVIDER",
+            "aimlapi, anthropic, bedrock, nv_build, openai, openai-compatible",
+        ),
+        (resolve_embedding_provider, "SKILL_EVAL_EMBEDDING_PROVIDER", "aimlapi, nv_build, openai, openai-compatible"),
+    ],
+)
+def test_llm_provider_error_lists_supported_choices(resolver, variable, choices) -> None:
     with pytest.raises(ProviderConfigurationError) as exc_info:
-        resolve_llm_provider({"SKILL_EVAL_LLM_PROVIDER": "private-hub"})
+        resolver({variable: "private-hub"})
 
-    assert (
-        str(exc_info.value)
-        == "SKILL_EVAL_LLM_PROVIDER must be one of: aimlapi, anthropic, bedrock, nv_build, openai, openai-compatible."
-    )
+    assert str(exc_info.value) == f"{variable} must be one of: {choices}."
+
+
+@pytest.mark.parametrize(
+    "environment,provider",
+    [
+        pytest.param({"SKILL_EVAL_LLM_PROVIDER": "nv_build ", "NVIDIA_API_KEY": "k"}, "nv_build", id="llm-padded"),
+        pytest.param({"SKILL_EVAL_EMBEDDING_PROVIDER": " OpenAI ", "OPENAI_API_KEY": "k"}, "openai", id="padded"),
+        pytest.param(
+            {"SKILL_EVAL_EMBEDDING_PROVIDER": " ", "SKILL_EVAL_LLM_PROVIDER": "openai", "OPENAI_API_KEY": "k"},
+            "openai",
+            id="blank-uses-llm-provider",
+        ),
+        pytest.param({"SKILL_EVAL_EMBEDDING_PROVIDER": " ", "NVIDIA_API_KEY": "k"}, "nv_build", id="blank-is-unset"),
+    ],
+)
+def test_embedding_provider_ignores_surrounding_whitespace(environment, provider) -> None:
+    assert resolve_embedding_provider(environment).provider == provider
 
 
 def test_explicit_openai_embedding_provider_uses_standard_openai_credentials() -> None:

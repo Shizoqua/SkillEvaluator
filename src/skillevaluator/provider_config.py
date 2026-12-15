@@ -712,8 +712,8 @@ def resolve_embedding_provider(environ: Mapping[str, str] | None = None) -> Prov
     """Resolve the embedding provider used by Tier 2 semantic overlap checks."""
     env = _environment(environ)
     provider = (
-        env.get("SKILL_EVAL_EMBEDDING_PROVIDER")
-        or env.get("SKILL_EVAL_LLM_PROVIDER")
+        env.get("SKILL_EVAL_EMBEDDING_PROVIDER", "").strip()
+        or env.get("SKILL_EVAL_LLM_PROVIDER", "").strip()
         or _selected_provider(env, "SKILL_EVAL_EMBEDDING_PROVIDER")
     ).lower()
     if provider in {"anthropic", "bedrock"}:
@@ -1073,5 +1073,6 @@ def _selected_provider(environ: Mapping[str, str], variable: str) -> str:
 
 def _validate_provider(provider: str, *, variable: str) -> None:
     if provider not in _SUPPORTED_PROVIDERS:
-        choices = ", ".join(sorted(_SUPPORTED_PROVIDERS))
+        supported = _SUPPORTED_PROVIDERS - {"anthropic", "bedrock"} if "EMBEDDING" in variable else _SUPPORTED_PROVIDERS
+        choices = ", ".join(sorted(supported))
         raise ProviderConfigurationError(f"{variable} must be one of: {choices}.")
