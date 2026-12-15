@@ -149,15 +149,25 @@ def test_helper_in_scripts_and_entry_point_in_tools(tmp_path: Path) -> None:
     assert generate_dataset._pick_primary_script(_parse_in_order(skill, ("helper.py", "run.py"))) == "run.py"
 
 
-def test_interactive_entry_point_still_loses_to_a_non_interactive_one(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "skill_md_body",
+    [
+        "login.py is interactive and opens a browser.\n",
+        "Run fetch.py, which is non-interactive and safe for CI. login.py is interactive: it opens a browser.\n",
+        "fetch.py is noninteractive. login.py is interactive.\n",
+        "fetch.py is Non Interactive. login.py is interactive.\n",
+    ],
+)
+def test_interactive_entry_point_still_loses_to_a_non_interactive_one(tmp_path: Path, skill_md_body: str) -> None:
     skill = _write_skill(
         tmp_path,
         {"scripts/helper.py": HELPER, "scripts/login.py": GUARDED_ENTRY, "scripts/fetch.py": GUARDED_ENTRY},
-        skill_md_body="login.py is interactive and opens a browser.\n",
+        skill_md_body=skill_md_body,
     )
 
     parsed = _parse_in_order(skill, ("helper.py", "login.py", "fetch.py"))
 
+    assert parsed["interactive_scripts"] == {"login.py"}
     assert generate_dataset._pick_primary_script(parsed) == "fetch.py"
 
 

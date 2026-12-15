@@ -238,12 +238,12 @@ def _parse_skill(skill_path: Path, prompt_file: str | None = None) -> dict[str, 
                 script_paths[script_file.name] = script_file
                 scripts.append(script_file.name)
 
-    # Detect interactive scripts from SKILL.md content
+    # Detect interactive scripts from SKILL.md content; "non-interactive" does not count
     interactive_scripts: set[str] = set()
     for script_name in scripts:
         script_name.replace(".py", "").replace("_", ".").replace("-", ".")
         pattern = re.compile(
-            rf"{re.escape(script_name)}[^.]*?(?:interactive|opens?\s+a?\s*browser|waits?\s+for)",
+            rf"{re.escape(script_name)}[^.]*?(?:(?<!non-)(?<!non )\binteractive|opens?\s+a?\s*browser|waits?\s+for)",
             re.IGNORECASE,
         )
         if pattern.search(content):

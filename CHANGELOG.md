@@ -26,6 +26,10 @@ All notable changes to SkillEvaluator are documented in this file.
   `SKILL_EVAL_NEMO_GYM_TIMEOUT_S` and a bad `SKILL_EVAL_NEMO_GYM_TASK_SKILLS`
   in one error, as `skillevaluator tier3` already does, instead of only the
   first.
+- `create-eval-dataset` no longer treats a script that SKILL.md calls
+  `non-interactive`, `noninteractive` or `non interactive` as interactive. It
+  used to mark such a script interactive and could pick an interactive script,
+  such as one that opens a browser to sign in, as `expected_script`.
 
 ## 1.5.0 - 2026-12-15
 
