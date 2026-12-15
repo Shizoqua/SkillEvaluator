@@ -26,6 +26,12 @@ All notable changes to SkillEvaluator are documented in this file.
   `SKILL_EVAL_NEMO_GYM_TIMEOUT_S` and a bad `SKILL_EVAL_NEMO_GYM_TASK_SKILLS`
   in one error, as `skillevaluator tier3` already does, instead of only the
   first.
+- With the `openai` LLM provider, `OPENAI_API_KEY` and `SKILL_EVAL_LLM_API_KEY`
+  are stripped of surrounding whitespace, as every other provider key already
+  is, and a blank `OPENAI_API_KEY` no longer hides a set
+  `SKILL_EVAL_LLM_API_KEY`. A key with a trailing space or newline used to fail
+  every LLM call with `LLM connection failed` while embeddings with the same
+  key worked.
 
 ## 1.5.0 - 2026-12-15
 
