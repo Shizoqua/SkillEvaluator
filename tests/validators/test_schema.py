@@ -111,11 +111,11 @@ name: incomplete-skill
 
     def test_forbidden_fields_rejected(self, skill_with_forbidden_fields: Path):
         """Test validation fails when forbidden fields (alwaysApply, globs) are present."""
-        validator = SchemaValidator()
-        result = validator.validate(skill_with_forbidden_fields)
+        result = SchemaValidator().validate(skill_with_forbidden_fields)
+        finding = next(f for f in result.findings if f.metadata.get("field") == "frontmatter")
 
-        assert not result.passed
-        assert any("forbidden" in err.lower() or "alwaysapply" in err.lower() for err in result.errors)
+        assert not result.passed and finding.message.startswith("Field 'frontmatter': Value error, Forbidden fields")
+        assert finding.suggestion == "Fix the frontmatter according to schema requirements"
 
     def test_name_must_match_directory(self, skill_with_name_mismatch: Path):
         """Test validation fails when frontmatter name doesn't match directory name."""

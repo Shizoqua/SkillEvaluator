@@ -132,7 +132,7 @@ description: unclosed quote
         """Test validation fails when required fields are missing."""
         result = validator.validate(invalid_rule_missing_required)
         assert not result.passed
-        assert any("alwaysApply" in err for err in result.errors)
+        assert any(err.startswith("Field 'frontmatter': ") and "alwaysApply" in err for err in result.errors)
 
     def test_validate_invalid_yaml(self, validator: RulesSchemaValidator, rule_with_invalid_yaml: Path):
         """Test validation fails for invalid YAML."""

@@ -119,6 +119,6 @@ def validate_pydantic_model(
         return model_class.model_validate(data)
     except ValidationError as e:
         for error in e.errors():
-            field = format_validation_location(error)
+            field = format_validation_location(error) or "frontmatter"
             result.add_error(f"Field '{field}': {error['msg']}")
         return None

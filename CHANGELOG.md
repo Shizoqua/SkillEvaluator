@@ -805,6 +805,12 @@ All notable changes to SkillEvaluator are documented in this file.
   exactly the limit, such as $0.10 and $0.20 under $0.30, is no longer reported
   as "Budget overrun observed".
 
+- The schema check no longer tells a skill with empty or non-mapping
+  frontmatter to add `globs`, a field skills may not use; it now lists `name`
+  and `description`. A frontmatter error that belongs to no single field, such
+  as a forbidden `globs` field in a skill or a missing required field in a
+  rule, is now labelled `Field 'frontmatter'` instead of `Field ''`.
+
 ### Documentation
 
 - The provider recipes in Configuration add a MartLLM tab for the

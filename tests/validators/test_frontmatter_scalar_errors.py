@@ -47,6 +47,17 @@ def malformed_skill(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     return skill
 
 
+@pytest.mark.parametrize("frontmatter", ["# nothing yet", "[]", "- item", "plain text"])
+def test_schema_suggests_only_the_required_skill_fields(tmp_path: Path, frontmatter: str) -> None:
+    skill = tmp_path / "my-skill"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text(f"---\n{frontmatter}\n---\n# Body\n", encoding="utf-8")
+
+    finding = next(f for f in SchemaValidator().validate(skill).findings if f.check_name == "frontmatter_content")
+
+    assert finding.suggestion == "Add required fields: name, description"
+
+
 def test_shared_parser_returns_a_frontmatter_error(malformed_skill: Path) -> None:
     parsed, result = parse_frontmatter(malformed_skill / "SKILL.md")
 

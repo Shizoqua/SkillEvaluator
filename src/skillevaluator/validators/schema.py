@@ -534,7 +534,7 @@ class SchemaValidator(ValidatorBase):
                     message="Frontmatter must be a non-empty YAML dictionary",
                     file_path=file_path,
                     line_number=2,
-                    suggestion="Add required fields: name, description, globs",
+                    suggestion="Add required fields: name, description",
                 )
             )
             return result
@@ -572,7 +572,8 @@ class SchemaValidator(ValidatorBase):
             )
         except ValidationError as e:
             for error in e.errors():
-                field = format_validation_location(error)
+                location = format_validation_location(error)
+                field = location or "frontmatter"
                 result.add_finding(
                     Finding(
                         category="SCHEMA",
@@ -580,7 +581,11 @@ class SchemaValidator(ValidatorBase):
                         check_name="frontmatter_field",
                         message=f"Field '{field}': {error['msg']}",
                         file_path=file_path,
-                        suggestion=f"Fix the '{field}' field in frontmatter according to schema requirements",
+                        suggestion=(
+                            f"Fix the '{location}' field in frontmatter according to schema requirements"
+                            if location
+                            else "Fix the frontmatter according to schema requirements"
+                        ),
                         metadata={"field": field, "error_type": error.get("type", "unknown")},
                     )
                 )
