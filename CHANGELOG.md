@@ -805,6 +805,10 @@ All notable changes to SkillEvaluator are documented in this file.
   exactly the limit, such as $0.10 and $0.20 under $0.30, is no longer reported
   as "Budget overrun observed".
 
+- `harness-check` now shows a catalog folder as `~` only when it is the home
+  directory or inside it. With a home of `/home/me`, the folder
+  `/home/me2/skills` was shown as `~2/skills`.
+
 ### Documentation
 
 - The provider recipes in Configuration add a MartLLM tab for the

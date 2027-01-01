@@ -148,11 +148,20 @@ def _compact_grid(rows: list[dict[str, Any]]) -> Table | None:
     return grid if grid.row_count else None
 
 
+def _home_relative(folder: str) -> str:
+    """``folder`` with the home directory shown as ``~`` when it is that directory or inside it."""
+    try:
+        inside = Path(folder).relative_to(Path.home())
+    except (KeyError, RuntimeError, ValueError):
+        return folder
+    return str(Path("~", inside))
+
+
 def _catalog_line(rows: list[dict[str, Any]]) -> Text | None:
     catalog = next((row["catalog"] for row in rows if row.get("catalog")), None)
     if not catalog or catalog.get("size", 0) < 2:
         return None
-    folder = catalog["folder"].replace(str(Path.home()), "~", 1) if catalog["folder"] else "this folder"
+    folder = _home_relative(catalog["folder"]) if catalog["folder"] else "this folder"
     return Text.assemble(
         ("catalog  ", MUTED), (f"{catalog['size']} skills in {folder} ({catalog['desc_chars']:,} desc chars)", TEXT)
     )

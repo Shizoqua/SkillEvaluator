@@ -13,7 +13,7 @@ from rich.console import Console
 from skillevaluator.cli import cli
 from skillevaluator.harness.evaluation import evaluate_target
 from skillevaluator.harness.overlay import load_profiles
-from skillevaluator.harness.report import harness_block, harness_note, run_harness_check
+from skillevaluator.harness.report import harness_block, harness_note, harness_panel, run_harness_check
 from skillevaluator.models.result import Severity
 from skillevaluator.tier1.commands import DEFAULT_CHECKS, emit_reports, run_validation
 from skillevaluator.validators.harness import HarnessValidator
@@ -39,6 +39,32 @@ def _plugin(root: Path, manifest: str = ".claude-plugin/plugin.json", *, skills:
 
 def _plugin_rows(block):
     return [row for rows in block.values() for row in rows if row["artifact_type"] == "plugin"]
+
+
+@pytest.mark.parametrize(
+    ("home", "folder", "shown"),
+    [
+        ("/home/me", "/home/me/skills", "~/skills"),
+        ("/home/me", "/home/me/skills/", "~/skills"),
+        ("/home/me", "/home/me", "~"),
+        ("/home/me", "/home/me2/skills", "/home/me2/skills"),
+        ("/home/me", "/srv/home/me/skills", "/srv/home/me/skills"),
+        (None, "/home/me/skills", "/home/me/skills"),
+    ],
+)
+def test_catalog_line_shortens_only_folders_inside_home(monkeypatch, home: str | None, folder: str, shown: str):
+    def fake_home() -> Path:
+        if home is None:
+            raise RuntimeError("no home")
+        return Path(home)
+
+    monkeypatch.setattr(Path, "home", fake_home)
+    row = {"harness": "acme", "status": "loads", "catalog": {"size": 2, "desc_chars": 10, "folder": folder}}
+    console = Console(file=StringIO(), width=120)
+
+    console.print(harness_panel({"/skills/one": [row]}))
+
+    assert f"catalog  2 skills in {shown} (10 desc chars)" in console.file.getvalue()
 
 
 def test_harness_note_does_not_claim_loading_for_unassessed_plugin():
