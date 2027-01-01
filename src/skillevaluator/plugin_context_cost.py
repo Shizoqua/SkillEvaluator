@@ -347,7 +347,7 @@ def _view_rows(rows: Iterable[CostRow], harness: str, load_mode: str) -> list[Co
     return out
 
 
-def _view_summary(rows: list[CostRow], harness: str, load_mode: str) -> dict[str, Any]:
+def _view_summary(rows: list[CostRow], harness: str, load_mode: str, unread_files: int) -> dict[str, Any]:
     by_component = [row.to_dict() for row in _view_rows(rows, harness, load_mode)]
     not_counted = sum(1 for row in by_component if row.get("not_counted"))
     return {
@@ -355,7 +355,7 @@ def _view_summary(rows: list[CostRow], harness: str, load_mode: str) -> dict[str
         "load_mode": load_mode,
         "always_on_tokens": sum(row["always_on_tokens"] for row in by_component),
         "on_demand_tokens": sum(row["on_demand_tokens"] for row in by_component),
-        "lower_bound": bool(not_counted),
+        "lower_bound": bool(not_counted or unread_files),
         "not_counted": not_counted,
     }
 
@@ -553,6 +553,6 @@ def context_cost(
         "lower_bound": bool(not_counted or unread_files),
         "not_counted": not_counted,
         "by_component": by_component,
-        "by_harness": [_view_summary(rows, *view) for view in views],
+        "by_harness": [_view_summary(rows, *view, unread_files) for view in views],
         "notes": notes,
     }

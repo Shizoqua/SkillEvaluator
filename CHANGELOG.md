@@ -805,6 +805,12 @@ All notable changes to SkillEvaluator are documented in this file.
   exactly the limit, such as $0.10 and $0.20 under $0.30, is no longer reported
   as "Budget overrun observed".
 
+- Plugin context estimates now mark every harness view in
+  "Context estimates by harness" (`by_harness`) as a lower bound when a
+  component file could not be read, as the summary estimate already did.
+  Before, a plugin with an agent file over 1 MiB showed "lower bound True" in
+  the summary and "no" for each harness.
+
 ### Documentation
 
 - The provider recipes in Configuration add a MartLLM tab for the

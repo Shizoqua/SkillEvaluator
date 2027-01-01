@@ -50,6 +50,25 @@ def test_skill_listing_body_and_mcp_unknown_schema_are_separate(tmp_path):
     }
 
 
+@pytest.mark.parametrize("unread", [False, True], ids=["read", "too-big-to-read"])
+def test_every_harness_view_is_a_lower_bound_when_a_file_was_not_read(tmp_path, unread):
+    from skillevaluator.constants import CONTENT_DEDUP_MAX_FILE_BYTES
+
+    inv = inventory(
+        tmp_path,
+        ".claude-plugin/plugin.json",
+        {"name": "demo"},
+        {
+            "skills/demo/SKILL.md": "---\nname: demo\ndescription: abcd\n---\nbody",
+            "agents/big.md": "---\ndescription: abcd\n---\n" + "x" * (CONTENT_DEDUP_MAX_FILE_BYTES if unread else 4),
+        },
+    )
+    cost = inv.context_cost()
+    assert inv.discovery.unread_files == unread
+    assert cost["lower_bound"] is unread
+    assert [view["lower_bound"] for view in cost["by_harness"]] == [unread] * len(cost["by_harness"])
+
+
 def test_model_hidden_is_client_specific(tmp_path):
     inv = inventory(
         tmp_path,
