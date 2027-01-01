@@ -102,15 +102,20 @@ def test_parse_retry_after_naive_date() -> None:
     assert result == 0.0
 
 
-@pytest.mark.parametrize("attempt", [0, 1, 2, 3, 5, 10])
-def test_calculate_full_jitter_delay_bounds(attempt: int) -> None:
-    """Verify calculate_full_jitter_delay generates non-negative values bounded by backoff."""
-    base_delay = 1.0
+@pytest.mark.parametrize(
+    ("attempt", "base_delay"),
+    [(0, 1.0), (1, 1.0), (2, 1.0), (3, 1.0), (5, 1.0), (10, 1.0), (1100, 1.0), (1100, 0.0)],
+)
+def test_calculate_full_jitter_delay_bounds(attempt: int, base_delay: float) -> None:
+    """Verify host and verifier jitter delays stay within the capped backoff, past the float range too."""
     max_delay = 30.0
-    expected_ceiling = min(max_delay, base_delay * (2.0**attempt))
+    expected_ceiling = min(max_delay, base_delay * (2.0 ** min(attempt, 64)))
+    verifier = load_harbor_eval_template("harbor_template_retry_jitter_bounds")
 
     for _ in range(25):
         delay = calculate_full_jitter_delay(attempt, base_delay=base_delay, max_delay=max_delay)
+        assert 0.0 <= delay <= expected_ceiling
+        delay = verifier._calculate_jitter_delay(attempt, base_delay=base_delay, max_delay=max_delay)
         assert 0.0 <= delay <= expected_ceiling
 
 
@@ -281,8 +286,9 @@ def test_retry_call_with_backoff_fails_fast_on_non_retriable_error() -> None:
     assert calls == 1
 
 
-def test_retry_call_with_backoff_exhausts_retries(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify retry_call_with_backoff exhausts retries and raises on persistent 429."""
+@pytest.mark.parametrize("max_retries", [3, 1100])
+def test_retry_call_with_backoff_exhausts_retries(monkeypatch: pytest.MonkeyPatch, max_retries: int) -> None:
+    """Verify retry_call_with_backoff exhausts retries and raises the persistent 429, past 2**1024 too."""
     calls = 0
     slept: list[float] = []
     monkeypatch.setattr("time.sleep", slept.append)
@@ -293,11 +299,11 @@ def test_retry_call_with_backoff_exhausts_retries(monkeypatch: pytest.MonkeyPatc
         raise urllib.error.HTTPError("http://api", 429, "Too Many Requests", hdrs=_http_headers(), fp=None)
 
     with pytest.raises(urllib.error.HTTPError) as exc_info:
-        retry_call_with_backoff(op, max_retries=3)
+        retry_call_with_backoff(op, max_retries=max_retries, on_retry=lambda *_: None)
 
     assert exc_info.value.code == 429
-    assert calls == 4  # 1 initial + 3 retries
-    assert len(slept) == 3
+    assert calls == max_retries + 1  # 1 initial + max_retries retries
+    assert len(slept) == max_retries
 
 
 def test_retry_call_with_backoff_caps_delay_at_max_delay(monkeypatch: pytest.MonkeyPatch) -> None:

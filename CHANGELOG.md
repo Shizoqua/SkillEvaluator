@@ -805,6 +805,13 @@ All notable changes to SkillEvaluator are documented in this file.
   exactly the limit, such as $0.10 and $0.20 under $0.30, is no longer reported
   as "Budget overrun observed".
 
+- LLM retries no longer stop with `OverflowError` when
+  `SKILL_EVAL_LLM_MAX_RETRIES` is above 1023. The backoff for a late attempt
+  overflowed the float range, so provider calls and Tier 3 verifier judge
+  requests raised that error instead of retrying. The wait now stays at
+  `SKILL_EVAL_LLM_RETRY_MAX_DELAY`, and the last provider error is raised once
+  the retries run out.
+
 ### Documentation
 
 - The provider recipes in Configuration add a MartLLM tab for the

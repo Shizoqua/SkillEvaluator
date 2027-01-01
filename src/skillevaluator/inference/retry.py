@@ -78,7 +78,11 @@ def calculate_full_jitter_delay(
     factor: float = 2.0,
 ) -> float:
     """Calculate delay using exponential backoff with full jitter (AWS standard)."""
-    backoff = min(max_delay, base_delay * (factor**attempt))
+    try:
+        backoff = min(max_delay, base_delay * (factor**attempt))
+    except OverflowError:
+        # factor**attempt is past the float range, so any positive base has reached the cap.
+        backoff = max_delay if base_delay > 0 else 0.0
     return random.uniform(0.0, backoff)
 
 

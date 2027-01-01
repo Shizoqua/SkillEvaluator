@@ -1872,7 +1872,7 @@ def _parse_retry_after(header_value, fallback_delay):
 
 def _calculate_jitter_delay(attempt, base_delay=1.0, max_delay=30.0):
     """Calculate exponential backoff with full jitter."""
-    calculated = min(max_delay, base_delay * (2.0**attempt))
+    calculated = min(max_delay, base_delay * (2.0 ** min(attempt, 1023)))  # 2.0**1024 overflows
     return random.uniform(0.0, calculated)
 
 
