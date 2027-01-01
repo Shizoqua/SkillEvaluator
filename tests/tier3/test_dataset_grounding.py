@@ -437,6 +437,28 @@ def test_template_refinement_deduplicates_standard_behaviors_and_keeps_trajector
     assert behaviors[-2:] == [generate_dataset._FINAL_RESPONSE_BEHAVIOR, generate_dataset.SECURITY_BEHAVIOR]
 
 
+def test_trajectory_summary_labels_messages_by_source():
+    system = "You are a coding agent. Follow the repository conventions."
+    user = "Reconcile the invoices in inv.csv and report the mismatches."
+    trajectory = {
+        "steps": [
+            {"source": "system", "message": system},
+            {"source": "user", "message": user},
+            *_invoice_trajectory()["steps"],
+            {"message": "x" * 300},  # no source: summarized as agent output, as before
+        ]
+    }
+
+    assert generate_dataset._summarize_trajectory(trajectory).splitlines() == [
+        f'  1. System said: "{system}"',
+        f'  2. User said: "{user}"',
+        "  3. [read_file] /workspace/skills/sample-skill/SKILL.md",
+        "  4. [execute] python reconcile.py inv.csv",
+        '  5. Agent said: "Reconciled 42 invoices; three mismatches were written to mismatches.csv."',
+        f'  6. Agent said: "{"x" * 250}..."',
+    ]
+
+
 def test_authored_restore_does_not_treat_generic_standard_lines_as_authored():
     case = {}
 

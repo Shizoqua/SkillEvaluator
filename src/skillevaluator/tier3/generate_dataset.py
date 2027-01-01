@@ -1273,8 +1273,8 @@ def _summarize_trajectory(trajectory: dict[str, Any], max_steps: int = 25) -> st
         msg = atif_content_text(step.get("message")).strip()
         if msg and len(msg) > 30 and n < max_steps:
             n += 1
-            truncated = msg[:250] + "..." if len(msg) > 250 else msg
-            lines.append(f'  {n}. Agent said: "{truncated}"')
+            speaker = step.get("source") if step.get("source") in ("user", "system") else "agent"
+            lines.append(f'  {n}. {speaker.capitalize()} said: "{msg[:250] + "..." if len(msg) > 250 else msg}"')
 
     total = sum(len(s.get("tool_calls", [])) for s in steps) + len(steps)
     if n >= max_steps and total > max_steps:

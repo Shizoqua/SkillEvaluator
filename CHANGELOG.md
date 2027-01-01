@@ -805,6 +805,11 @@ All notable changes to SkillEvaluator are documented in this file.
   exactly the limit, such as $0.10 and $0.20 under $0.30, is no longer reported
   as "Budget overrun observed".
 
+- LLM refinement of a generated dataset now labels each trajectory message by
+  who wrote it: `User said`, `System said` or `Agent said`. Every message was
+  labelled `Agent said`, so the refinement prompt showed the system prompt and
+  the user's request as output from the agent.
+
 ### Documentation
 
 - The provider recipes in Configuration add a MartLLM tab for the
